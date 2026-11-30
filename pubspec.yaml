@@ -69,6 +69,9 @@ flutter:
     - assets/icons/currency.png
     - assets/icons/transfer.png
     - assets/icons/friends.png
+    - assets/icons/send_money.png
+    - assets/icons/owe_request.png
+    - assets/icons/your_owes.png
     - assets/images/owes-card.png
     - assets/images/owes-card-yellow.png
 

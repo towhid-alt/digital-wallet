@@ -119,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     shape: BoxShape.rectangle,
                     borderRadius: BorderRadius.circular(10),
                     //border: BoxBorder.all(color: Colors.black, width: 2)
+                    image: DecorationImage(image: AssetImage('assets/images/owes-card.png'), fit: BoxFit.fill)
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
@@ -129,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Text(
                           'Available balance:',
                           style: TextStyle(
-                            fontSize: 42,
+                            fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -160,13 +161,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               image: DecorationImage(
                                 scale: 1.0,
-                                image: AssetImage('assets/icons/transfer.png'),
+                                image: AssetImage('assets/icons/send_money.png'),
                               ),
                             ),
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Send Money',
+                            'Send Owes',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
@@ -175,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 40),
+                    const SizedBox(width: 100),
                     GestureDetector(
                       onTap: () {
                         Navigator.pushNamed(context, '/friendRequest');
@@ -194,13 +195,49 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               image: DecorationImage(
                                 scale: 1.0,
-                                image: AssetImage('assets/icons/friends.png'),
+                                image: AssetImage('assets/icons/owe_request.png'),
                               ),
                             ),
                           ),
                           const SizedBox(height: 10),
                           Text(
                             'Owe Request',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                     const SizedBox(width: 100),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushNamed(context, '/owes', arguments: {
+                          'currentUserId': widget.currentUser
+                        });
+                      },
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 70,
+                            height: 70,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                              border: Border.all(
+                                color: Colors.black,
+                                width: 2.0,
+                              ),
+                              image: DecorationImage(
+                                scale: 1.0,
+                                image: AssetImage('assets/icons/your_owes.png'),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Your Owes',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.white,

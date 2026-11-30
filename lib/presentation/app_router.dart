@@ -4,6 +4,7 @@ import 'package:digital_wallet/screens/chatScreen.dart';
 import 'package:digital_wallet/screens/friendRequest.dart';
 import 'package:digital_wallet/screens/homeScreen.dart';
 import 'package:digital_wallet/screens/loginScreen.dart';
+import 'package:digital_wallet/screens/owesScreen.dart';
 import 'package:digital_wallet/screens/signUpScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,16 +35,32 @@ class AppRouter {
         final receiverId = args['receiverId'] ?? '';
         final receiverName = args['receiverName'] ?? '';
         final currentUserId = args['currentUserId'] ?? '';
-        
+
         return MaterialPageRoute(
-          builder: (_) =>
-              ChatScreen(currentUserId: currentUserId, receiverId: receiverId, receiverName: receiverName),
+          builder: (_) => ChatScreen(
+            currentUserId: currentUserId,
+            receiverId: receiverId,
+            receiverName: receiverName,
+          ),
         );
+
+      case '/owes':
+        final args = settings.arguments as Map<String, dynamic>;
+        final currentUserId = args['currentUserId'] ?? '';
+
+        return MaterialPageRoute(
+          builder: (_) => OwesScreen(currentUserId: currentUserId),
+        );
+
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
-            body: Center(child: Text('No route defined for ${settings.name}',
-            style: TextStyle(color: Colors.black, fontSize: 30),)),
+            body: Center(
+              child: Text(
+                'No route defined for ${settings.name}',
+                style: TextStyle(color: Colors.black, fontSize: 30),
+              ),
+            ),
           ),
         );
     }
