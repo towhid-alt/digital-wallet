@@ -28,7 +28,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (session == null) {
         emit(AuthUnauthenticated());
       } else {
-        emit(AuthAuthenticated(userId: session['userId'], username: session['userId'].toString()));
+        emit(
+          AuthAuthenticated(
+            userId: session['userId'],
+            username: session['username'] ?? session['userId'] ?? '',
+          ),
+        );
       }
     } catch (error) {
       emit(AuthError(message: 'Unable to restore saved session: $error'));
@@ -103,6 +108,7 @@ class AuthService {
   static String? accessToken;
   static const _tokenKey = 'accessToken';
   static const _userIdKey = 'userId';
+  static const _usernameKey = 'username';
 
   AuthService({required this.baseUrl, FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
@@ -110,6 +116,7 @@ class AuthService {
   Future<Map<String, String>?> restoreSession() async {
     final token = await _storage.read(key: _tokenKey);
     final userId = await _storage.read(key: _userIdKey);
+    final username = await _storage.read(key: _usernameKey);
 
     if (token == null || userId == null) {
       await logout();
@@ -117,21 +124,24 @@ class AuthService {
     }
 
     accessToken = token;
-    return {'token': token, 'userId': userId};
+    return {'token': token, 'userId': userId, 'username': username ?? userId};
   }
 
   Future<void> _saveSession({
     required String token,
     required Object userId,
+    required String username,
   }) async {
     await _storage.write(key: _tokenKey, value: token);
     await _storage.write(key: _userIdKey, value: userId.toString());
+    await _storage.write(key: _usernameKey, value: username);
     accessToken = token;
   }
 
   Future<void> logout() async {
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _userIdKey);
+    await _storage.delete(key: _usernameKey);
     accessToken = null;
   }
 
@@ -151,18 +161,19 @@ class AuthService {
       if (response.statusCode == 200) {
         final token = data['token'] as String?;
         final userId = data['userId'];
-        if (token == null || userId == null) {
+        final username = data['username'];
+        if (token == null || userId == null || username is! String) {
           return {
             'success': false,
             'message': 'Login response is missing session data',
           };
         }
-        await _saveSession(token: token, userId: userId);
+        await _saveSession(token: token, userId: userId, username: username);
         return {
           'success': true,
           'message': data['message'],
           'userId': data['userId'],
-          'username': data['username']
+          'username': username,
         };
       } else {
         return {'success': false, 'message': data['message']};
@@ -192,15 +203,19 @@ class AuthService {
       if (response.statusCode == 200) {
         final token = data['token'] as String?;
         final userId = data['userId'];
-        final username = data['username'];
         if (token == null || userId == null) {
           return {
             'success': false,
             'message': 'Sign-up response is missing session data',
           };
         }
-        await _saveSession(token: token, userId: userId);
-        return {'success': true, 'message': data['message'], 'userId': userId, 'username': username};
+        await _saveSession(token: token, userId: userId, username: username);
+        return {
+          'success': true,
+          'message': data['message'],
+          'userId': userId,
+          'username': username,
+        };
       } else {
         return {'success': false, 'message': data['message']};
       }

@@ -2,10 +2,10 @@ import 'package:digital_wallet/bloc/owes/owes_bloc.dart';
 import 'package:digital_wallet/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 class OwesScreen extends StatefulWidget {
   final String currentUserId;
-
   const OwesScreen({super.key, required this.currentUserId});
 
   @override
@@ -14,12 +14,12 @@ class OwesScreen extends StatefulWidget {
 
 class _OwesScreenState extends State<OwesScreen> {
   Map<String, String>? _selectedOweDetails;
-
   @override
   void initState() {
     super.initState();
     _fetchOwes();
   }
+
 
   void _fetchOwes() {
     context.read<OwesBloc>().add(
@@ -42,9 +42,11 @@ class _OwesScreenState extends State<OwesScreen> {
                   Center(
                     child: Container(
                       margin: const EdgeInsets.all(8),
-                      constraints: const BoxConstraints(maxWidth: 700),
-                      height: 300,
-                      width: 700,
+                      constraints: const BoxConstraints(
+                        maxWidth: 700,
+                        minHeight: 300,
+                      ),
+                      width: double.infinity,
                       decoration: BoxDecoration(
                         color: const Color.fromARGB(255, 40, 43, 40),
                         shape: BoxShape.rectangle,
@@ -57,12 +59,116 @@ class _OwesScreenState extends State<OwesScreen> {
                           Padding(
                             padding: const EdgeInsets.only(left: 16, top: 16),
                             child: Text(
-                              'Available balance:',
+                              'Available Owe Coins:',
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 16),
+                            child: Text(
+                              '0',
+                              style: TextStyle(
+                                fontSize: 45,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 30),
+
+                          Center(
+                            child: Wrap(
+                              spacing: 100,
+                              runSpacing: 30,
+                              children: [
+                                Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        'Total owes:',
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                   // const SizedBox(height: 5),
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: BlocBuilder<OwesBloc, OwesState>(
+                                        builder: (context, state) {
+                                          if (state is OwesLoaded) {
+                                            return Text(
+                                              '- ₹${NumberFormat('#,##,###').format(state.totalAmount)}',
+                                              style: TextStyle(
+                                                fontSize: 55,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.red,
+                                              ),
+                                            );
+                                          }
+                                          return const Text(
+                                            '+₹0',
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        'Amount owed to you:',
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    //const SizedBox(height: 2),
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: BlocBuilder<OwesBloc, OwesState>(
+                                        builder: (context, state) {
+                                          if (state is OwesLoaded) {
+                                            return Text(
+                                              '+ ₹${NumberFormat('#,##,###').format(state.plusAmount)}',
+                                              style: TextStyle(
+                                                fontSize: 55,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.green,
+                                              ),
+                                            );
+                                          }
+                                          return const Text(
+                                            '+₹0',
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -134,59 +240,89 @@ class _OwesScreenState extends State<OwesScreen> {
                                   : 'Unknown';
                               final oweDetail = owe['detail'];
 
-                              return Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      senderName,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  RichText(
-                                    text: TextSpan(
-                                      style: TextStyle(color: Colors.white),
+                              final senderWidget = Text(
+                                senderName,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white),
+                              );
+                              final amountWidget = RichText(
+                                text: TextSpan(
+                                  style: const TextStyle(color: Colors.white),
+                                  children: [
+                                    const TextSpan(text: '₹'),
+                                    TextSpan(text: amount),
+                                  ],
+                                ),
+                              );
+                              final payButton = ElevatedButton(
+                                onPressed: () {},
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                ),
+                                child: const Text(
+                                  'Pay now',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              );
+                              final detailsButton = ElevatedButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedOweDetails = {
+                                      'senderName': senderName,
+                                      'amount': amount,
+                                      'createdAt': createdAt,
+                                      'detail': oweDetail,
+                                    };
+                                  });
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue,
+                                ),
+                                child: const Text(
+                                  'Details',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              );
+
+                              return LayoutBuilder(
+                                builder: (context, constraints) {
+                                  if (constraints.maxWidth < 500) {
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
                                       children: [
-                                        TextSpan(text: '₹'),
-                                        TextSpan(text: amount),
+                                        Row(
+                                          children: [
+                                            Expanded(child: senderWidget),
+                                            const SizedBox(width: 16),
+                                            amountWidget,
+                                          ],
+                                        ),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            payButton,
+                                            const SizedBox(width: 10),
+                                            detailsButton,
+                                          ],
+                                        ),
                                       ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  ElevatedButton(
-                                    onPressed: () {},
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green,
-                                    ),
-                                    child: const Text(
-                                      'Pay now',
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _selectedOweDetails = {
-                                          'senderName': senderName,
-                                          'amount': amount,
-                                          'createdAt': createdAt,
-                                          'detail': oweDetail
-                                        };
-                                      });
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.blue,
-                                    ),
-                                    child: const Text(
-                                      'Details',
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                  ),
-                                ],
+                                    );
+                                  }
+
+                                  return Row(
+                                    children: [
+                                      Expanded(child: senderWidget),
+                                      const SizedBox(width: 16),
+                                      amountWidget,
+                                      const SizedBox(width: 16),
+                                      payButton,
+                                      const SizedBox(width: 10),
+                                      detailsButton,
+                                    ],
+                                  );
+                                },
                               );
                             },
                           );
@@ -234,9 +370,8 @@ class _OwesScreenState extends State<OwesScreen> {
                                 ),
                               ),
                               IconButton(
-                                onPressed: () => setState(
-                                  () => _selectedOweDetails = null,
-                                ),
+                                onPressed: () =>
+                                    setState(() => _selectedOweDetails = null),
                                 icon: const Icon(
                                   Icons.close,
                                   color: Colors.white,

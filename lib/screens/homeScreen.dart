@@ -61,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.foreground,
               shape: BoxShape.rectangle,
             ),
             child: Row(
@@ -128,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Padding(
                         padding: const EdgeInsets.only(left: 16, top: 16),
                         child: Text(
-                          'Available balance:',
+                          'Available Owe Coins:',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -167,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Send Owes',
+                            'Owes Chat',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
@@ -201,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Owe Request',
+                            'Friend Requests',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.white,

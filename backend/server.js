@@ -40,7 +40,6 @@ app.use('/api/chats', chatRouter)
 app.use('/api/owes', owesRouter)
 
 io.on('connection', (socket) => {
-    console.log('New client connected')
 
     const userId = socket.handshake.query.userId;
     if (userId) {

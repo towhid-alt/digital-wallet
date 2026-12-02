@@ -15,3 +15,4 @@ class FetchOwesEvent extends OwesEvent {
   @override
   List<Object> get props => [currentUserId];
 }
+
