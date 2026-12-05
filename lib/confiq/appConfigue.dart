@@ -1,3 +1,3 @@
 class AppConfig {
-  static const String baseUrl = 'http://localhost:5002';
+  static const String baseUrl = 'https://interroad-nontragical-odessa.ngrok-free.dev';
 }

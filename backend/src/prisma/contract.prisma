@@ -34,7 +34,8 @@ model User {
   id        Int                @id @default(autoincrement())
   email     String             @unique
   username  String?
-  password  String?
+  password  String?        
+  upiId     String?            @unique
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
   sentRequests     FriendRequest[] @relation("SentRequests")
@@ -60,6 +61,21 @@ model transaction {
   to              Account     @relation(fields: [toAccount], references: [id])
   idempotencyKey  String      @unique
   createdAt       DateTime    @default(now())
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  transactionId String   @unique
+  oweId         Int
+  payerId       Int
+  receiverId    Int
+  amount        Float
+  status        String   @default("INITIATED")
+  createdAt     DateTime @default(now())
+  
+  sender        User     @relation("PaymentSender", fields: [payerId], references: [id])
+  receiver      User     @relation("PaymentReceiver", fields: [receiverId], references: [id])
+  owe           Owes     @relation(fields: [oweId], references: [id])
 }
 
 model ledger {

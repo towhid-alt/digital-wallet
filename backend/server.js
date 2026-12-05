@@ -22,7 +22,7 @@ const io = new Server(server, {
     }
 })
 
-const PORT = process.env.PORT || 5002;
+const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors())
@@ -32,12 +32,14 @@ const accountsRouter = require('./src/routes/accountRoutes.js')
 const requestsRouter = require('./src/routes/friendRequests.js')
 const chatRouter = require('./src/routes/chatRoutes.js')
 const owesRouter = require('./src/routes/oweRoutes.js')
+const paymentRouter = require('./src/routes/paymentRoutes.js')
 
 app.use('/api/auth',authRouter)
 app.use('/api/accounts',accountsRouter)
 app.use('/api/requests', requestsRouter)
 app.use('/api/chats', chatRouter)
 app.use('/api/owes', owesRouter)
+app.use('/api/payments', paymentRouter)
 
 io.on('connection', (socket) => {
 

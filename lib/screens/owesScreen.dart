@@ -1,7 +1,13 @@
+import 'dart:convert';
+
+import 'package:digital_wallet/bloc/auth/auth_bloc.dart';
 import 'package:digital_wallet/bloc/owes/owes_bloc.dart';
+import 'package:digital_wallet/confiq/appConfigue.dart';
+import 'package:digital_wallet/services/upi_service.dart';
 import 'package:digital_wallet/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 class OwesScreen extends StatefulWidget {
@@ -20,11 +26,33 @@ class _OwesScreenState extends State<OwesScreen> {
     _fetchOwes();
   }
 
-
   void _fetchOwes() {
     context.read<OwesBloc>().add(
       FetchOwesEvent(currentUserId: widget.currentUserId),
     );
+  }
+
+  Future<Map<String, dynamic>> _createPayment(int oweId) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${AppConfig.baseUrl}/api/payments/create'),
+        headers: {'Content-Type': 'application/json',
+        if (AuthService.accessToken != null)
+            'Authorization': 'Bearer ${AuthService.accessToken}',},
+        body: jsonEncode({
+          'oweId': oweId,
+        })
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data is Map<String, dynamic> ? data : {};
+      } else {
+        throw Exception('Failed to create payment');
+      }
+    } catch (e) {
+      print('Error creating payment: $e');
+      rethrow;
+    }
   }
 
   @override
@@ -99,7 +127,7 @@ class _OwesScreenState extends State<OwesScreen> {
                                         ),
                                       ),
                                     ),
-                                   // const SizedBox(height: 5),
+                                    // const SizedBox(height: 5),
                                     Padding(
                                       padding: const EdgeInsets.all(8.0),
                                       child: BlocBuilder<OwesBloc, OwesState>(
@@ -239,6 +267,7 @@ class _OwesScreenState extends State<OwesScreen> {
                                   ? sender['username']?.toString() ?? 'Unknown'
                                   : 'Unknown';
                               final oweDetail = owe['detail'];
+                              final oweId = owe['id'];
 
                               final senderWidget = Text(
                                 senderName,
@@ -255,7 +284,20 @@ class _OwesScreenState extends State<OwesScreen> {
                                 ),
                               );
                               final payButton = ElevatedButton(
-                                onPressed: () {},
+                                onPressed: () async {
+                                  Map<String, dynamic> payment = await _createPayment(oweId);
+                                  // 2. Open UPI app
+                                  final launched = await UpiService.pay(
+                                    upiId: payment['receiverUpiId'],
+                                    receiverName: payment['receiverName'],
+                                    amount: double.parse(payment['amount']),
+                                    transactionId: payment['transactionId'],
+                                  );
+
+                                  if (!launched) {
+                                    print('Could not open UPI app');
+                                  }
+                                },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.green,
                                 ),

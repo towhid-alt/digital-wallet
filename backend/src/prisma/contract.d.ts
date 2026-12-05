@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a9db90e1cff10e49dabb55e43b866c8f67439f7d699d2c383cab12371f4e0863'>;
+  StorageHashBase<'02088f027838624759934342f988b7ffba04cb5e29729a78e9044532c9284b23'>;
 export type ExecutionHash =
   ExecutionHashBase<'c90182a9ddfa2262541a0cd3a74501d84f44e35a796a9055fcbca6062a9199d2'>;
 export type ProfileHash =
@@ -402,12 +402,27 @@ export namespace Models {
     sender: public_User;
     readonly [RelationKeys]?: 'receiver' | 'sender';
   };
+  export type public_Payment = {
+    amount: FieldOutputTypes['public']['Payment']['amount'];
+    createdAt: FieldOutputTypes['public']['Payment']['createdAt'];
+    id: FieldOutputTypes['public']['Payment']['id'];
+    oweId: FieldOutputTypes['public']['Payment']['oweId'];
+    payerId: FieldOutputTypes['public']['Payment']['payerId'];
+    receiverId: FieldOutputTypes['public']['Payment']['receiverId'];
+    status: FieldOutputTypes['public']['Payment']['status'];
+    transactionId: FieldOutputTypes['public']['Payment']['transactionId'];
+    owe: public_Owes;
+    receiver: public_User;
+    sender: public_User;
+    readonly [RelationKeys]?: 'owe' | 'receiver' | 'sender';
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
     password: FieldOutputTypes['public']['User']['password'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    upiId: FieldOutputTypes['public']['User']['upiId'];
     username: FieldOutputTypes['public']['User']['username'];
     receivedRequests: public_FriendRequest[];
     sentRequests: public_FriendRequest[];
@@ -442,6 +457,7 @@ export declare const models: {
     Account: Models.public_Account;
     FriendRequest: Models.public_FriendRequest;
     Owes: Models.public_Owes;
+    Payment: Models.public_Payment;
     User: Models.public_User;
     ledger: Models.public_ledger;
     transaction: Models.public_transaction;
@@ -805,6 +821,128 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Payment: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly oweId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly payerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly receiverId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'INITIATED'>;
+                  };
+                  readonly many: false;
+                };
+                readonly transactionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['transactionId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Payment_oweId_idx_90452c2b';
+                  readonly prefix: 'Payment_oweId_idx';
+                  readonly columns: readonly ['oweId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Payment_payerId_idx_3d3ae95d';
+                  readonly prefix: 'Payment_payerId_idx';
+                  readonly columns: readonly ['payerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Payment_receiverId_idx_fe124f44';
+                  readonly prefix: 'Payment_receiverId_idx';
+                  readonly columns: readonly ['receiverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Payment';
+                    readonly columns: readonly ['payerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Payment';
+                    readonly columns: readonly ['receiverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Payment';
+                    readonly columns: readonly ['oweId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Owes';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly transaction: {
               columns: {
                 readonly amount: {
@@ -942,6 +1080,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly upiId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly username: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -950,7 +1094,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['upiId'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -993,6 +1140,7 @@ type ContractBase = Omit<
       readonly model: 'FriendRequest';
     };
     readonly Owes: { readonly namespace: 'public' & NamespaceId; readonly model: 'Owes' };
+    readonly Payment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Payment' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly ledger: { readonly namespace: 'public' & NamespaceId; readonly model: 'ledger' };
     readonly transaction: {
@@ -1247,6 +1395,89 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Payment: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly oweId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly payerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly receiverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly transactionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly owe: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Owes' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['oweId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly receiver: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['receiverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly sender: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['payerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Payment';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly oweId: { readonly column: 'oweId' };
+                readonly payerId: { readonly column: 'payerId' };
+                readonly receiverId: { readonly column: 'receiverId' };
+                readonly status: { readonly column: 'status' };
+                readonly transactionId: { readonly column: 'transactionId' };
+              };
+            };
+          };
           readonly transaction: {
             readonly fields: {
               readonly amount: {
@@ -1352,6 +1583,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly upiId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly username: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1390,6 +1625,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly password: { readonly column: 'password' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly upiId: { readonly column: 'upiId' };
                 readonly username: { readonly column: 'username' };
               };
             };

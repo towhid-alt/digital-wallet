@@ -57,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color.fromARGB(255, 22, 22, 23),
       body: Column(
         children: [
+          const SizedBox(height: 10,),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -111,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(height: 20),
                 Container(
                   margin: EdgeInsets.all(8),
-                  height: 300,
+                  height: 220,
                   width: 700,
                   decoration: BoxDecoration(
                     color: const Color.fromARGB(255, 40, 43, 40),
@@ -140,109 +141,115 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 30),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/chatHome');
-                      },
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.green,
-                              border: Border.all(
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.pushNamed(context, '/chatHome');
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 70,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.green,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.0,
+                                ),
+                                image: DecorationImage(
+                                  scale: 1.0,
+                                  image: AssetImage('assets/icons/send_money.png'),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Owes Chat',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
                                 color: Colors.white,
-                                width: 2.0,
-                              ),
-                              image: DecorationImage(
-                                scale: 1.0,
-                                image: AssetImage('assets/icons/send_money.png'),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Owes Chat',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 100),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/friendRequest');
-                      },
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.black,
-                                width: 2.0,
-                              ),
-                              image: DecorationImage(
-                                scale: 1.0,
-                                image: AssetImage('assets/icons/owe_request.png'),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.pushNamed(context, '/friendRequest');
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 70,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                border: Border.all(
+                                  color: Colors.black,
+                                  width: 2.0,
+                                ),
+                                image: DecorationImage(
+                                  scale: 1.0,
+                                  image: AssetImage('assets/icons/owe_request.png'),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Friend Requests',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                            const SizedBox(height: 10),
+                            Text(
+                              'Friend Requests',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                     const SizedBox(width: 100),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/owes', arguments: {
-                          'currentUserId': widget.currentUser
-                        });
-                      },
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.black,
-                                width: 2.0,
-                              ),
-                              image: DecorationImage(
-                                scale: 1.0,
-                                image: AssetImage('assets/icons/your_owes.png'),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.pushNamed(context, '/owes', arguments: {
+                            'currentUserId': widget.currentUser
+                          });
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 70,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                border: Border.all(
+                                  color: Colors.black,
+                                  width: 2.0,
+                                ),
+                                image: DecorationImage(
+                                  scale: 1.0,
+                                  image: AssetImage('assets/icons/your_owes.png'),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Your Owes',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                            const SizedBox(height: 10),
+                            Text(
+                              'Your Owes',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
