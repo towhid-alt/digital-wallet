@@ -70,6 +70,10 @@
                 "value": "REJECTED"
               },
               {
+                "name": "CONFIRMATION_PENDING",
+                "value": "CONFIRMATION_PENDING"
+              },
+              {
                 "name": "PAID",
                 "value": "PAID"
               }
@@ -1176,8 +1180,8 @@
             "Owes": {
               "checks": [
                 {
-                  "expression": "\"status\" IN ('PENDING', 'ACCEPTED', 'REJECTED', 'PAID')",
-                  "name": "Owes_status_check_d63f986a",
+                  "expression": "\"status\" IN ('PENDING', 'ACCEPTED', 'REJECTED', 'CONFIRMATION_PENDING', 'PAID')",
+                  "name": "Owes_status_check_7bd0bf6e",
                   "prefix": "Owes_status_check"
                 }
               ],
@@ -1797,6 +1801,7 @@
                 "PENDING",
                 "ACCEPTED",
                 "REJECTED",
+                "CONFIRMATION_PENDING",
                 "PAID"
               ]
             },
@@ -1830,7 +1835,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "02088f027838624759934342f988b7ffba04cb5e29729a78e9044532c9284b23"
+    "storageHash": "ac5e31093cef2b64554975501615b1e1ce22c6984508bceb0d97433fa391d796"
   },
   "execution": {
     "executionHash": "c90182a9ddfa2262541a0cd3a74501d84f44e35a796a9055fcbca6062a9199d2",

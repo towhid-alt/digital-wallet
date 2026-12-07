@@ -63,4 +63,37 @@ try {
   }
 }
 
-module.exports = {payment}
+async function updatePayment(req, res) {
+  const { oweId, oweStatus, paymentStatus } = req.body
+  try{
+     const result = await db.transaction(async (tx) => {
+      const updateOwe = await tx.orm.public.Owes.where({
+      id: oweId
+    }).update({status : oweStatus})
+
+    const updatePayment = await tx.orm.public.Payment.where({
+      oweId: oweId
+    }).update({status: paymentStatus})
+
+    return { success: true}
+    })
+    if(paymentStatus == 'UNSUCCESSFUL'){
+      const deletedPayment = await db.orm.public.Payment.where({
+        status: 'UNSUCCESSFUL'
+      }).delete()
+    }
+    if(result.success){
+          return res.status(200).json({ success: true })
+    } else {
+      console.log('Unsuccessful transaction')
+      return res.status(500).json({message: "transaction unsuccessful"})
+    }
+
+  } catch(e) {
+    console.log('Catch block error...')
+    console.error(e)
+    return res.status(500).json({message: "Payment status update failed"})
+  }
+}
+
+module.exports = {payment, updatePayment}

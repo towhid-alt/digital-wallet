@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'02088f027838624759934342f988b7ffba04cb5e29729a78e9044532c9284b23'>;
+  StorageHashBase<'ac5e31093cef2b64554975501615b1e1ce22c6984508bceb0d97433fa391d796'>;
 export type ExecutionHash =
   ExecutionHashBase<'c90182a9ddfa2262541a0cd3a74501d84f44e35a796a9055fcbca6062a9199d2'>;
 export type ProfileHash =
@@ -295,8 +295,8 @@ type FieldTypeOverrides = {
       };
       readonly Owes: {
         readonly status: {
-          readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'PAID';
-          readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'PAID';
+          readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CONFIRMATION_PENDING' | 'PAID';
+          readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CONFIRMATION_PENDING' | 'PAID';
         };
       };
       readonly transaction: {
@@ -343,8 +343,8 @@ type ColumnTypeOverrides = {
     };
     readonly Owes: {
       readonly status: {
-        readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'PAID';
-        readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'PAID';
+        readonly output: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CONFIRMATION_PENDING' | 'PAID';
+        readonly input: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CONFIRMATION_PENDING' | 'PAID';
       };
     };
     readonly transaction: {
@@ -1109,7 +1109,13 @@ type ContractBase = Omit<
             };
             readonly OweStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'ACCEPTED', 'REJECTED', 'PAID'];
+              readonly values: readonly [
+                'PENDING',
+                'ACCEPTED',
+                'REJECTED',
+                'CONFIRMATION_PENDING',
+                'PAID',
+              ];
             };
             readonly RequestStatus: {
               readonly kind: 'valueSet';
@@ -1646,6 +1652,7 @@ type ContractBase = Omit<
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
               { readonly name: 'ACCEPTED'; readonly value: 'ACCEPTED' },
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'CONFIRMATION_PENDING'; readonly value: 'CONFIRMATION_PENDING' },
               { readonly name: 'PAID'; readonly value: 'PAID' },
             ];
           };
@@ -1684,6 +1691,7 @@ type ContractBase = Omit<
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'ACCEPTED'; readonly value: 'ACCEPTED' },
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'CONFIRMATION_PENDING'; readonly value: 'CONFIRMATION_PENDING' },
             { readonly name: 'PAID'; readonly value: 'PAID' },
           ];
           readonly RequestStatus: readonly [

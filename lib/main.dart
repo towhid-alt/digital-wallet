@@ -3,6 +3,7 @@ import 'package:digital_wallet/bloc/chat/chat_bloc.dart';
 import 'package:digital_wallet/bloc/fetchFriends/friends_bloc.dart';
 import 'package:digital_wallet/bloc/friendRequests/friend_request_bloc.dart';
 import 'package:digital_wallet/bloc/owes/owes_bloc.dart';
+import 'package:digital_wallet/bloc/payment/payment_bloc.dart';
 import 'package:digital_wallet/presentation/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +34,8 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => ChatBloc(chatService: ChatService(baseurl: serverUrl))),
 
         BlocProvider(create: (context) => OwesBloc(oweService: OweService(baseUrl: serverUrl))),
+
+        BlocProvider(create: (context) => PaymentBloc(paymentService: PaymentService(baseUrl: serverUrl))),
 
       ],
       child: MaterialApp(
