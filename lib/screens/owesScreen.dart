@@ -566,8 +566,8 @@ class _OwesScreenState extends State<OwesScreen> with WidgetsBindingObserver {
                                 });
                                 _updateOweStatus(
                                   currentPaymentOweId,
-                                  'CONFIRMATION_PENDING',
-                                  'SENDER_CONFIRMED',
+                                  'PAID',
+                                  'SUCCESSFUL',
                                 );
                               },
                               style: ElevatedButton.styleFrom(

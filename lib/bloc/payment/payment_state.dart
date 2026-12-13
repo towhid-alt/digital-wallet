@@ -14,3 +14,16 @@ final class PaymentUpdating extends PaymentState {}
 final class PaymentUpdated extends PaymentState {}
 
 final class PaymentUpdateError extends PaymentState {}
+
+final class PaymentsFetched extends PaymentState {
+  final List<dynamic> payments;
+
+  const PaymentsFetched({required this.payments});
+
+  @override
+  List<Object> get props => [payments];
+}
+
+final class PaymentsLoading extends PaymentState {}
+
+final class PaymentsError extends PaymentState {}

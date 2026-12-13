@@ -1,9 +1,10 @@
 const { db } = require('../prisma/db.ts')
+const { and, or } = require("@prisma/orm-postgres/orm-client")
+const redis = require('../client.js')
 
 async function payment(req, res) {
-    const user = req.user
-
-try {
+  const user = req.user
+  try {
     const { oweId } = req.body;
 
     // Fetch the owe record
@@ -37,14 +38,14 @@ try {
     const transactionId = `OWES${Date.now()}${Math.floor(Math.random() * 10000)}`;
 
     const payment = await db.orm.public.Payment.create({
-      
-        transactionId,
-        oweId: owe.id,
-        payerId: owe.receiverId,
-        receiverId: owe.senderId,
-        amount: owe.amount,
-        status: 'INITIATED'
-      
+
+      transactionId,
+      oweId: owe.id,
+      payerId: owe.receiverId,
+      receiverId: owe.senderId,
+      amount: owe.amount,
+      status: 'INITIATED'
+
     });
 
     return res.status(200).json({
@@ -64,36 +65,84 @@ try {
 }
 
 async function updatePayment(req, res) {
+  const user = req.user
   const { oweId, oweStatus, paymentStatus } = req.body
-  try{
-     const result = await db.transaction(async (tx) => {
+  try {
+    const result = await db.transaction(async (tx) => {
       const updateOwe = await tx.orm.public.Owes.where({
-      id: oweId
-    }).update({status : oweStatus})
+        id: oweId
+      }).update({ status: oweStatus })
 
-    const updatePayment = await tx.orm.public.Payment.where({
-      oweId: oweId
-    }).update({status: paymentStatus})
+      const updatePayment = await tx.orm.public.Payment.where({
+        oweId: oweId
+      }).update({ status: paymentStatus })
 
-    return { success: true}
+      return { success: true }
     })
-    if(paymentStatus == 'UNSUCCESSFUL'){
+    if (paymentStatus == 'UNSUCCESSFUL') {
       const deletedPayment = await db.orm.public.Payment.where({
         status: 'UNSUCCESSFUL'
       }).delete()
     }
-    if(result.success){
-          return res.status(200).json({ success: true })
+    if (result.success) {
+      invalidatePaymentsCache(user.id)
+      return res.status(200).json({ success: true })
     } else {
       console.log('Unsuccessful transaction')
-      return res.status(500).json({message: "transaction unsuccessful"})
+      return res.status(500).json({ message: "transaction unsuccessful" })
     }
 
-  } catch(e) {
+  } catch (e) {
     console.log('Catch block error...')
     console.error(e)
-    return res.status(500).json({message: "Payment status update failed"})
+    return res.status(500).json({ message: "Payment status update failed" })
   }
 }
 
-module.exports = {payment, updatePayment}
+async function fetchPayments(req, res) {
+  const user = req.user
+  const cacheKey = `payments:${user.id}`
+
+  try {
+    //Fetching from cache
+    try {
+      const payments = await redis.get(cacheKey)
+      if(payments){
+      return res.status(200).json(JSON.parse(payments))
+      }
+    } catch (e) {
+      console.error('Error fetching payments from cache: $e')
+    }
+
+    //Fetching from Database
+    const payments = await db.orm.public.Payment.where((p) => and(
+      p.receiverId.eq(user.id), p.status.eq('SENDER_CONFIRMED')))
+      .include('sender', (sender) => sender.select("username"))
+      .all()
+
+    //Caching Payment data
+    if (payments) {
+      try {
+        await redis.set(cacheKey, JSON.stringify(payments), 'EX', 600)
+      } catch (e) {
+        console.error("Error caching owes: ", e)
+      }
+    }
+    return res.status(200).json(payments)
+
+  } catch (e) {
+    console.error(e)
+    return res.status(500).json({ message: 'Internal server error' })
+  }
+}
+
+async function invalidatePaymentsCache(userId) {
+  const cacheKey = `payments:${userId}`
+  try {
+    await redis.del(cacheKey)
+  } catch (e) {
+    console.error('Error invalidating payments cahce: $e')
+  }
+}
+
+module.exports = { payment, updatePayment, fetchPayments }

@@ -17,3 +17,8 @@ class UpdateOweStatus extends PaymentEvent {
   @override
   List<Object> get props => [oweStatus, oweId, paymentStatus];
 }
+
+
+class FetchPayments extends PaymentEvent {
+  
+}

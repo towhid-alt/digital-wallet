@@ -9,9 +9,8 @@ const http = require('http');
 const router = express.Router();
 
 router.post('/register', async (req, res) => {
-    const {email, password, username} = req.body;
+    const {email, password, username, upiId} = req.body;
     try {
-        console.log("Register request received:", { email, username });
         const hashedPassword = await bcrypt.hash(password, 8);
         const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/
         if (!emailRegex.test(email)) {
@@ -21,20 +20,18 @@ router.post('/register', async (req, res) => {
         if (password.length < 6) {
             return res.status(400).json({ message: "Password should be atleast 6 characters long" })
         }
-        console.log("Password hashed successfully for user: ", username)
         const userExists = await db.orm.public.User.where((p) => or(p.email.ilike(email), p.username.ilike(username))).first()
         if (userExists) {
             return res.status(400).json({ message: "User already exists" })
         }
-        console.log("Creating user:", { email, username });
         const user = await db.orm.public.User.create({
             email: email,
             username: username,
-            password: hashedPassword
+            password: hashedPassword,
+            upiId: upiId
         })
         //Create a JWT token for the user
         const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' })
-        console.log("Token created")
         res.cookie("token", token)
         //Creating default account during registration
         const account = db.orm.public.Account.create({

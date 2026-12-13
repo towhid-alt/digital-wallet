@@ -1,4 +1,5 @@
 import 'package:digital_wallet/bloc/auth/auth_bloc.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,19 +28,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (email.isNotEmpty && password.isNotEmpty) {
       context.read<AuthBloc>().add(
-            LoginRequested(email: email, password: password),
-          );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter all fields')),
+        LoginRequested(email: email, password: password),
       );
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter all fields')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
-    listener: (context, state) {
+      listener: (context, state) {
         if (state is AuthAuthenticated) {
           // Navigate to home screen
           Navigator.pushNamed(
@@ -56,10 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           );
         }
-    },
-    builder: (context, state) {
-      return  Scaffold(
-        backgroundColor: const Color.fromARGB(255, 22, 22, 23),
+      },
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: const Color.fromARGB(255, 22, 22, 23),
           body: SingleChildScrollView(
             child: Center(
               child: Column(
@@ -105,22 +106,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: _obscureText,
                       style: const TextStyle(color: Colors.white),
                       controller: _passwordController,
-                      decoration: InputDecoration(hintText: 'Password',
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscureText ? Icons.visibility_off : Icons.visibility,
+                      decoration: InputDecoration(
+                        hintText: 'Password',
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureText
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureText = !_obscureText;
+                            });
+                          },
                         ),
-                        onPressed: () {
-                          setState(() {
-                            _obscureText = !_obscureText;
-                          });
-                        },
-                      ),
-                      border: const OutlineInputBorder(
+                        border: const OutlineInputBorder(
                           borderSide: BorderSide(color: Colors.green),
-                          
-                        )),
-                    
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -140,11 +143,39 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  RichText(
+                    text: TextSpan(
+                      style: TextStyle(color: Colors.black, fontSize: 16),
+                      children: [
+                        TextSpan(
+                          text: 'Don\'t have an account? ',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        TextSpan(
+                          text: 'Sign Up',
+                          style: TextStyle(
+                            decoration: TextDecoration.underline,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.pushReplacementNamed(
+                                context,
+                                '/signUp',
+                              );
+                            },
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         );
-    });
+      },
+    );
   }
 }

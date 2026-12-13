@@ -12,6 +12,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class AppRouter {
   Route onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case '/signUp':
+      return MaterialPageRoute(builder: (_) => const Signupscreen());
       case '/':
         return MaterialPageRoute(builder: (_) => const _AuthGate());
       case '/login':

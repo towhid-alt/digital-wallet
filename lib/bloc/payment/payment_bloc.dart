@@ -12,6 +12,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
 
   PaymentBloc({required this._paymentService}) : super(PaymentInitial()) {
     on<UpdateOweStatus>(_onUpdateOweEvent);
+    on<FetchPayments>(_onFetchPayments);
   }
 
   Future<void> _onUpdateOweEvent(
@@ -28,6 +29,19 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
       emit(PaymentUpdated());
     } else {
       emit(PaymentUpdateError());
+    }
+  }
+
+  Future<void> _onFetchPayments(
+    FetchPayments event,
+    Emitter<PaymentState> emit,
+  ) async {
+    emit(PaymentsLoading());
+    final response = await _paymentService.fetchPayments();
+    if (response['success'] == true) {
+      emit(PaymentsFetched(payments: response['payments']));
+    } else {
+      emit(PaymentsError());
     }
   }
 }
@@ -67,6 +81,27 @@ class PaymentService {
       }
     } catch (e) {
       return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchPayments() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/payments/fetch'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (AuthService.accessToken != null)
+            'Authorization': 'Bearer ${AuthService.accessToken}',
+        },
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {'success': true, 'payments': data};
+      } else {
+        return {'success': false, 'message': 'Invalid response'};
+      }
+    } catch (e) {
+      return {'success': false, 'message': 'Error fetching payments'};
     }
   }
 }

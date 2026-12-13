@@ -50,6 +50,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       username: event.username,
       email: event.email,
       password: event.password,
+      upiId: event.upiId
     );
 
     if (response['success']) {
@@ -186,7 +187,7 @@ class AuthService {
   Future<Map<String, dynamic>> signUp({
     required String username,
     required String email,
-    required String password,
+    required String password, required String upiId,
   }) async {
     try {
       final response = await http.post(
@@ -196,6 +197,7 @@ class AuthService {
           'username': username,
           'password': password,
           'email': email,
+          'upi': upiId
         }),
       );
       final data = jsonDecode(response.body);

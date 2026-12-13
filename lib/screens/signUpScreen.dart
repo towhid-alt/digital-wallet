@@ -15,6 +15,7 @@ class _SignupscreenState extends State<Signupscreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _upiController = TextEditingController();
   bool _obscureText = true;
 
   @override
@@ -30,6 +31,7 @@ class _SignupscreenState extends State<Signupscreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final username = _usernameController.text.trim();
+    final upiId = _upiController.text.trim();
 
     if(password.length < 6){
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password should be atleast 6 characters')));
@@ -37,7 +39,7 @@ class _SignupscreenState extends State<Signupscreen> {
 
     if (email.isNotEmpty && password.isNotEmpty && username.isNotEmpty) {
       context.read<AuthBloc>().add(
-        SignUpRequested(username: username, email: email, password: password),
+        SignUpRequested(username: username, email: email, password: password, upiId: upiId),
       ); 
     } else {
       ScaffoldMessenger.of(
@@ -146,6 +148,21 @@ class _SignupscreenState extends State<Signupscreen> {
                   const SizedBox(height: 20),
                   SizedBox(
                     width: 300,
+                    child: TextField(
+                      style: const TextStyle(color: Colors.white),
+                      controller: _upiController,
+                      decoration: const InputDecoration(
+                        hintText: 'UPI ID',
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.green),
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: 300,
                     height: 50,
                     child: ElevatedButton(
                       onPressed: state is AuthLoading ? null : _handleSignUp,
@@ -178,7 +195,6 @@ class _SignupscreenState extends State<Signupscreen> {
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
-                              //TODO: Navigate to login screen
                               Navigator.pushNamed(context, '/login'); 
                             },
                         ),

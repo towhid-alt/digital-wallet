@@ -1,11 +1,13 @@
 import 'package:digital_wallet/bloc/auth/auth_bloc.dart';
+import 'package:digital_wallet/bloc/owes/owes_bloc.dart';
+import 'package:digital_wallet/bloc/payment/payment_bloc.dart';
 import 'package:digital_wallet/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.currentUser});
-
   final String currentUser;
 
   @override
@@ -13,24 +15,67 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  num plusAmount = 0;
+  num totalOwes = 0;
+  @override
+  void initState() {
+    super.initState();
+    _fetchPayments();
+    _fetchOwes();
+  }
+
+  void _fetchOwes(){
+    context.read<OwesBloc>().add(
+      FetchOwesEvent(currentUserId: widget.currentUser),
+    );
+  }
+
   void _logout() {
     context.read<AuthBloc>().add(LogoutRequested());
   }
 
+  void _fetchPayments() {
+    context.read<PaymentBloc>().add(FetchPayments());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is AuthUnauthenticated) {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil('/login', (route) => false);
-        } else if (state is AuthError) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is AuthUnauthenticated) {
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil('/login', (route) => false);
+            } else if (state is AuthError) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+        ),
+        BlocListener<PaymentBloc, PaymentState>(
+          listener: (context, state) {
+            if (state is PaymentUpdated) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Payment updated')));
+            } else if (state is PaymentUpdateError) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Could not update payment')),
+              );
+            }
+          },
+        ),
+        BlocListener<OwesBloc, OwesState>(
+          listener: (context, state) {
+            if (state is OwesLoaded) {
+              plusAmount = state.plusAmount;
+              totalOwes = state.totalAmount;
+            }
+          })
+      ],
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           if (state is AuthUnauthenticated) {
@@ -112,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(height: 20),
                 Container(
                   margin: EdgeInsets.all(8),
-                  height: 220,
+                  height: 200,
                   width: 700,
                   decoration: BoxDecoration(
                     color: const Color.fromARGB(255, 40, 43, 40),
@@ -125,17 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16, top: 16),
-                        child: Text(
-                          'Available Owe Coins:',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                      _buildAmountSection()
                     ],
                   ),
                 ),
@@ -254,11 +289,168 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 30,),
+                const Text('Payments', style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 25
+                ),),
+                /**
+                 * Payment Confirmation
+                 */
+                _buildPaymentSection(),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildPaymentSection() {
+    return BlocBuilder<PaymentBloc, PaymentState>(
+      builder: (context, state) {
+        if (state is PaymentsLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state is PaymentsError) {
+          return Center(
+            child: const Text(
+              'Error fetching payments',
+              style: TextStyle(color: Colors.white),
+            ),
+          );
+        }
+
+        if (state is PaymentsFetched) {
+          if (state.payments.isEmpty) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'No recent payments',
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+              ),
+            );
+          }
+          return Container(
+            width: double.infinity,
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.only(top: 0),
+            decoration: BoxDecoration(
+              color: const Color.fromARGB(255, 40, 43, 40),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ListView.separated(
+              itemBuilder: ((context, index) {
+                final payment = state.payments[index];
+                final senderName = payment['sender']['username'].toString();
+                final amount = payment['amount'].toString();
+
+                return _buildPaymentCard(
+                  senderName: senderName,
+                  amount: amount,
+                );
+              }),
+              separatorBuilder: (context, index) =>
+                  const Divider(color: Colors.white, thickness: 1, height: 1),
+              itemCount: state.payments.length,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+            ),
+          );
+        }
+        return Center(child: Text('Initializing...'));
+      },
+    );
+  }
+
+  /**
+   * Payments Card
+   */
+  Widget _buildPaymentCard({
+    required String senderName,
+    required String amount,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RichText(text: TextSpan(
+            style: TextStyle(fontSize: 17),
+          children: [
+            TextSpan(text: '$senderName ',style: TextStyle(
+              fontWeight: FontWeight.bold
+            )),
+            TextSpan(text: 'has paid you '),
+            TextSpan(text: '+ ₹$amount',style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: const Color.fromARGB(255, 136, 245, 140)
+            ))
+          ]))
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAmountSection(){
+    return BlocBuilder<OwesBloc, OwesState>(builder: (context, state) {
+      if (state is OwesLoaded) {
+       return Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16, top: 16),
+                        child: Text(
+                          'Total Owes:',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6,),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: Text('- ₹${NumberFormat('#,##,###').format(state.totalAmount)}',style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 35,
+                        ),),
+                      ),
+                      //const SizedBox(height: 5,),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16, top: 4),
+                        child: Text(
+                          'Amount Owed to you:',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6,),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: Text('- ₹${NumberFormat('#,##,###').format(state.plusAmount)}',style: TextStyle(
+                          color: Colors.green,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 35,
+                        ),),
+                      ),
+                    ],
+                  ); 
+      }
+      return Center(child: Text('Initializing...'));
+    });
   }
 }

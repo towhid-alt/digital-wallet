@@ -23,12 +23,13 @@ class CheckSessionRequested extends AuthEvent {
 }
 
 class SignUpRequested extends AuthEvent {
-  final String username, email, password;
+  final String username, email, password, upiId;
 
   const SignUpRequested({
     required this.username,
     required this.email,
     required this.password,
+    required this.upiId
   });
 
   @override

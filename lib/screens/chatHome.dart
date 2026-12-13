@@ -25,7 +25,9 @@ class _chatHomeScreenState extends State<chatHomeScreen> {
     return BlocBuilder<FriendsBloc, FriendsState>(
       builder: (context, state) {
         if (state is FriendsLoading || state is FriendsInitial) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(
+            backgroundColor: Colors.black,
+          ));
         }
 
         if (state is FriendsError) {
@@ -50,7 +52,8 @@ class _chatHomeScreenState extends State<chatHomeScreen> {
                 return ListTile(
                   title: Text(
                     username,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Colors.white,
+                    fontSize: 20),
                   ),
                   onTap: () {
                     /*print(
