@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
 
       ],
       child: MaterialApp(
-        title: 'Digital wallet',
+        title: 'Owes',
         debugShowCheckedModeBanner: false,
         onGenerateRoute: _appRouter.onGenerateRoute,
         initialRoute: '/',

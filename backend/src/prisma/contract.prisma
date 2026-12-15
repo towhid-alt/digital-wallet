@@ -76,7 +76,7 @@ model Payment {
   
   sender        User     @relation("PaymentSender", fields: [payerId], references: [id])
   receiver      User     @relation("PaymentReceiver", fields: [receiverId], references: [id])
-  owe           Owes     @relation(fields: [oweId], references: [id])
+  owe           Owes     @relation(fields: [oweId], references: [id], onDelete: Cascade)
 }
 
 model ledger {
@@ -116,4 +116,5 @@ model Owes {
 
   sender        User                @relation(fields: [senderId], references: [id], onDelete: Cascade)
   receiver      User                @relation(fields: [receiverId], references: [id], onDelete: Cascade)
+  payments      Payment[]
 }

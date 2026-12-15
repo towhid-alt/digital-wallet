@@ -387,6 +387,21 @@
               }
             },
             "relations": {
+              "payments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "oweId"
+                  ]
+                },
+                "to": {
+                  "model": "Payment",
+                  "namespace": "public"
+                }
+              },
               "receiver": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1411,6 +1426,7 @@
                   "index": {
                     "name": "Payment_oweId_idx_90452c2b"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "oweId"
@@ -1835,7 +1851,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ac5e31093cef2b64554975501615b1e1ce22c6984508bceb0d97433fa391d796"
+    "storageHash": "df49bd097a38f0007ac5f858d51e78ba3727c3ce927815233b50751fb64cd611"
   },
   "execution": {
     "executionHash": "c90182a9ddfa2262541a0cd3a74501d84f44e35a796a9055fcbca6062a9199d2",

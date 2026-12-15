@@ -77,7 +77,8 @@ class _AuthGate extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         if (state is AuthAuthenticated) {
-          return HomeScreen(currentUser: state.username);
+          print('🫀Current user id from AuthGate: ${state.userId}');
+          return HomeScreen(currentUser: state.userId);
         }
         if (state is AuthError) {
           return Scaffold(

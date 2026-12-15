@@ -2,6 +2,15 @@ const { db } = require('../prisma/db.ts')
 const { and, or } = require("@prisma/orm-postgres/orm-client")
 const redis = require('../client.js')
 
+async function invalidateSenderOwesCache(id) {
+  try{
+  const cacheKey = `owes:${id}`
+  redis.del(cacheKey)
+  } catch(e) {
+    console.error('Error invalidating owe cache: $e')
+  }
+}
+
 async function payment(req, res) {
   const user = req.user
   try {
@@ -86,6 +95,7 @@ async function updatePayment(req, res) {
     }
     if (result.success) {
       invalidatePaymentsCache(user.id)
+      invalidateSenderOwesCache(user.id)
       return res.status(200).json({ success: true })
     } else {
       console.log('Unsuccessful transaction')
@@ -116,7 +126,7 @@ async function fetchPayments(req, res) {
 
     //Fetching from Database
     const payments = await db.orm.public.Payment.where((p) => and(
-      p.receiverId.eq(user.id), p.status.eq('SENDER_CONFIRMED')))
+      p.receiverId.eq(user.id), p.status.eq('SUCCESSFUL')))
       .include('sender', (sender) => sender.select("username"))
       .all()
 

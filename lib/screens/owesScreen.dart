@@ -278,7 +278,15 @@ class _OwesScreenState extends State<OwesScreen> with WidgetsBindingObserver {
                             );
                           }
                           if (state is OwesLoaded) {
-                            if (state.owes.isEmpty) {
+                            final owes = state.owes
+                                .where(
+                                  (owe) =>
+                                      owe is Map &&
+                                      owe['receiverId']?.toString() ==
+                                          widget.currentUserId && owe['status'] == 'ACCEPTED',
+                                )
+                                .toList();
+                            if (owes.isEmpty) {
                               return const Center(
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(vertical: 16),
@@ -296,11 +304,11 @@ class _OwesScreenState extends State<OwesScreen> with WidgetsBindingObserver {
                             return ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: state.owes.length,
+                              itemCount: owes.length,
                               separatorBuilder: (context, index) =>
                                   const SizedBox(height: 8),
                               itemBuilder: (context, index) {
-                                final owe = state.owes[index];
+                                final owe = owes[index];
                                 final oweMap = owe is Map
                                     ? owe
                                     : <dynamic, dynamic>{};
@@ -348,7 +356,7 @@ class _OwesScreenState extends State<OwesScreen> with WidgetsBindingObserver {
                                       transactionId: payment['transactionId'],
                                     );
 
-                                    if (!launched &&
+                                    if (!launched &&//TODO: Update the payment status to 'CANCELLED', if UPI app doesn't launch
                                         mounted &&
                                         context.mounted) {
                                       setState(() {

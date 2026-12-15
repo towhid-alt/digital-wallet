@@ -127,7 +127,8 @@ class _requestScreenState extends State<requestScreen> {
                    * List View Builder for Friend Requests list
                    */
                   Container(
-                    width: 600,
+                    width: double.infinity,
+                    constraints: const BoxConstraints(maxWidth: 600),
                     decoration: BoxDecoration(
                       color: Colors.grey.shade800,
                       borderRadius: BorderRadius.circular(8),
@@ -143,9 +144,8 @@ class _requestScreenState extends State<requestScreen> {
                         return ListTile(
                           key: ValueKey(requestId),
                           title: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Flexible(
+                              Expanded(
                                 child: Text(
                                   senderName,
                                   overflow: TextOverflow.ellipsis,
@@ -155,10 +155,9 @@ class _requestScreenState extends State<requestScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 445),
                               IconButton(
                                 onPressed: () {
-                                    _acceptRequest(requestId);
+                                  _acceptRequest(requestId);
                                 },
                                 icon: const Icon(
                                   Icons.check,
@@ -166,9 +165,7 @@ class _requestScreenState extends State<requestScreen> {
                                 ),
                               ),
                               IconButton(
-                                onPressed: () {
-
-                                },
+                                onPressed: () {},
                                 icon: const Icon(
                                   Icons.cancel_rounded,
                                   color: Colors.red,

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ac5e31093cef2b64554975501615b1e1ce22c6984508bceb0d97433fa391d796'>;
+  StorageHashBase<'df49bd097a38f0007ac5f858d51e78ba3727c3ce927815233b50751fb64cd611'>;
 export type ExecutionHash =
   ExecutionHashBase<'c90182a9ddfa2262541a0cd3a74501d84f44e35a796a9055fcbca6062a9199d2'>;
 export type ProfileHash =
@@ -398,9 +398,10 @@ export namespace Models {
     receiverId: FieldOutputTypes['public']['Owes']['receiverId'];
     senderId: FieldOutputTypes['public']['Owes']['senderId'];
     status: FieldOutputTypes['public']['Owes']['status'];
+    payments: public_Payment[];
     receiver: public_User;
     sender: public_User;
-    readonly [RelationKeys]?: 'receiver' | 'sender';
+    readonly [RelationKeys]?: 'payments' | 'receiver' | 'sender';
   };
   export type public_Payment = {
     amount: FieldOutputTypes['public']['Payment']['amount'];
@@ -1368,6 +1369,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly payments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Payment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['oweId'];
+                };
+              };
               readonly receiver: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';

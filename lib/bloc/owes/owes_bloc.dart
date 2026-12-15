@@ -25,15 +25,16 @@ class OwesBloc extends Bloc<OwesEvent, OwesState> {
     );
 
     if (response['success'] == true) {
+      final userId= int.tryParse(event.currentUserId);
        owes = response['owes'];
- 
+
       //final oweMaps = owes.whereType<Map>().toList();
       final List owesFromCurrentUser = owes
-      .where((owe) => owe['senderId'] == 7)
+      .where((owe) => owe['senderId'] == userId)
       .toList();
 
       final List owesToCurrentUser = owes
-      .where((owe) => owe['receiverId'] == 7)
+      .where((owe) => owe['receiverId'] == userId)
       .toList();
 
       num sumAmounts(Iterable<dynamic> records) {

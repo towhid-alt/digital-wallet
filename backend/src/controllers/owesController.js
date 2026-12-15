@@ -91,4 +91,4 @@ async function fetchOwes(req, res) {//FIXME: after 10 minutes owes are not fetch
     }
 }
 
-module.exports = { deleteOwe, oweAccept, fetchOwes }
+module.exports = { deleteOwe, oweAccept, fetchOwes, invalidateOwesCache }

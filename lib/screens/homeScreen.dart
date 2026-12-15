@@ -441,7 +441,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 6,),
                       Padding(
                         padding: const EdgeInsets.only(left: 16),
-                        child: Text('- ₹${NumberFormat('#,##,###').format(state.plusAmount)}',style: TextStyle(
+                        child: Text('+ ₹${NumberFormat('#,##,###').format(state.plusAmount)}',style: TextStyle(
                           color: Colors.green,
                           fontWeight: FontWeight.bold,
                           fontSize: 35,
