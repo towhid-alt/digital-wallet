@@ -1,5 +1,8 @@
 const { Redis } = require("ioredis")
+const dotenv = require('dotenv');
 
-const client = new Redis()
+dotenv.config();
+
+const client = new Redis(process.env.REDIS_URL)
 
 module.exports = client
