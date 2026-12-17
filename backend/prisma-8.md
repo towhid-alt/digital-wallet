@@ -7,7 +7,9 @@ This project is set up for PostgreSQL. Prisma ORM also supports other databases.
 ## Requirements
 
 - **PostgreSQL 15 or newer.** Older servers are not supported. Run `SELECT version()` against your server to verify.
-- The CLI never connects to your database without explicit consent. Pass `--probe-db` to `npx prisma orm init` if you want `init` to verify the server version itself.
+- Run Prisma commands from `backend/`, where `prisma.config.ts` and `.env` are located.
+- `prisma db init` connects to the configured database. Use `--dry-run` first to preview changes without applying them.
+- For Render PostgreSQL URLs, the config adds `sslmode=require` when it is missing.
 
 ## Your data contract
 
@@ -75,9 +77,12 @@ You can customize how your environment variables are loaded by changing or remov
 
 ### Commands
 
+Run these commands from `backend/`:
+
 ```bash
 npx prisma contract emit       # Update contract.json and contract.d.ts
-npx prisma db init             # Create tables in the database
+npx prisma db init --dry-run   # Preview database changes without applying them
+npx prisma db init             # Apply additive changes to match the contract
 npx prisma migration status    # Show migration status
 ```
 
